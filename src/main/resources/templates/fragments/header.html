@@ -1,0 +1,99 @@
+<header class="header style-default" th:fragment="header">
+            <div class="tf-container w-xxl">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="header-inner">
+                            <a th:href="@{/}" class="site-logo">
+                                <img class="logo_header" alt="LandMap Logo" width="292" height="48" th:src="@{/assets/images/logo/logo.svg}">
+                            </a>
+                            <nav class="main-menu">
+                                <ul class="navigation">
+                                    <li class="text-menu current-menu">
+                                        <a th:href="@{/}" class="toggle splitting">
+                                            <span class="text" data-splitting>Trang chủ</span>
+                                            <span class="text" data-splitting>Trang chủ</span>
+                                        </a>
+                                    </li>
+                                    <li class="has-child text-menu">
+                                        <a href="#" class="link-no-action toggle splitting">
+                                            <span class="text" data-splitting>Bất động sản</span>
+                                            <span class="text" data-splitting>Bất động sản</span>
+                                        </a>
+                                        <ul class="submenu">
+                                            <li><a th:href="@{/properties}">Tất cả BDS</a></li>
+                                            <li><a th:href="@{/properties/for-sale}">Bán</a></li>
+                                            <li><a th:href="@{/properties/for-rent}">Cho thuê</a></li>
+                                        </ul>
+                                    </li>
+                                    <li class="text-menu">
+                                        <a th:href="@{/blog}" class="toggle splitting">
+                                            <span class="text" data-splitting>Tin tức</span>
+                                            <span class="text" data-splitting>Tin tức</span>
+                                        </a>
+                                    </li>
+                                    <li class="text-menu">
+                                        <a th:href="@{/contact}" class="toggle splitting">
+                                            <span class="text" data-splitting>Liên hệ</span>
+                                            <span class="text" data-splitting>Liên hệ</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div class="header-right d-flex align-items-center gap_20">
+                                <!-- Kiểm tra nếu user đã đăng nhập -->
+                                <div sec:authorize="isAuthenticated()" class="header-account">
+                                    <div class="box-avatar dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <div class="avatar avt-34 round">
+                                            <img th:src="@{/assets/images/avatar/avt-5.jpg}" alt="avatar">
+                                        </div>
+                                        <p class="name" th:text="${#authentication.name}">User<span class="icon icon-arr-down"></span></p>
+                                    </div>
+                                    <div class="dropdown-menu">
+                                        <a class="dropdown-item" th:href="@{/dashboard}">
+                                            <i class="icon-HouseSimple"></i>Dashboard
+                                        </a>
+                                        <a class="dropdown-item" th:href="@{/dashboard/properties}">
+                                            <i class="icon-BuildingOffice"></i>My Properties
+                                        </a>
+                                        <a class="dropdown-item" th:href="@{/dashboard/messages}">
+                                            <i class="icon-EnvelopeSimple"></i>Messages
+                                        </a>
+                                        <a class="dropdown-item" th:href="@{/dashboard/favorites}">
+                                            <i class="icon-Heart"></i>My Favorites
+                                        </a>
+                                        <a class="dropdown-item" th:href="@{/dashboard/reviews}">
+                                            <i class="icon-Certificate"></i>Reviews
+                                        </a>
+                                        <a class="dropdown-item" th:href="@{/dashboard/profile}">
+                                            <i class="icon-SketchLogo"></i>My Profile
+                                        </a>
+                                        <a class="dropdown-item" th:href="@{/dashboard/properties/add}">
+                                            <i class="icon-ArrowFatUp"></i>Add Property
+                                        </a>
+                                        <div class="dropdown-divider"></div>
+                                        <a class="dropdown-item" th:href="@{/logout}">
+                                            <i class="icon-CaretRight"></i>Logout
+                                        </a>
+                                    </div>
+                                </div>
+                                <div sec:authorize="!isAuthenticated()">
+                                    <a th:href="@{/login}" class="link text-button text_primary-color">Đăng nhập/Đăng ký</a>
+                                </div>
+                                <a th:href="@{/admin/properties/add}" class="tf-btn">
+                                    <span>Đăng tin</span>
+                                    <span class="bg-effect"></span>
+                                </a>
+                                <div class="mobile-button d-xl-none" data-bs-toggle="offcanvas"
+                                    data-bs-target="#menu-mobile" aria-controls="menu-mobile">
+                                    <div class="burger">
+                                        <span></span>
+                                        <span></span>
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>

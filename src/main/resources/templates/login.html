@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head}">
+    <title>Đăng nhập - LandMap</title>
+</head>
+
+<body>
+    <!-- wrapper -->
+    <div id="wrapper">
+
+        <!-- .header -->
+        <header th:replace="~{fragments/header :: header}"></header>
+        <!-- End header -->
+
+        <!-- page-title -->
+        <div class="page-title style-default">
+            <div class="thumbs">
+                <img th:src="@{/assets/images/page-title/page-title-16.jpg}" width="1920" height="300" alt="Đăng nhập">
+            </div>
+            <div class="content text-center">
+                <div class="tf-container">
+                    <h2 class="title text_white mb_12">Đăng nhập</h2>
+                    <ul class="breadcrumb justify-content-center text-button fw-4">
+                        <li><a th:href="@{/}">Trang chủ</a></li>
+                        <li>Đăng nhập</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- End page-title -->
+
+        <!-- main-content -->
+        <div class="main-content style-1">
+            <div class="tf-container tf-spacing-1">
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <!-- Hiển thị thông báo lỗi -->
+                        <div th:if="${error}" class="alert alert-danger" role="alert">
+                            <span th:text="${error}">Tên đăng nhập hoặc mật khẩu không đúng!</span>
+                        </div>
+                        
+                        <!-- Hiển thị thông báo thành công -->
+                        <div th:if="${message}" class="alert alert-success" role="alert">
+                            <span th:text="${message}">Đăng xuất thành công!</span>
+                        </div>
+
+                        <!-- Form đăng nhập -->
+                        <form class="form-account" th:action="@{/login}" method="post">
+                            <h3 class="text-center mb_23">Đăng nhập</h3>
+                            
+                            <fieldset class="mb_20">
+                                <label for="username" class="form-label text_primary-color text-button mb_8">
+                                    Tên đăng nhập <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input" id="username" name="username" 
+                                       placeholder="Nhập tên đăng nhập" required>
+                            </fieldset>
+                            
+                            <fieldset class="mb_20 position-relative">
+                                <label for="password" class="form-label text_primary-color text-button mb_8">
+                                    Mật khẩu <span class="required">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" class="form-input" id="password" name="password"
+                                           placeholder="Nhập mật khẩu" required>
+                                    <button type="button" class="toggle-password position-absolute" id="toggle-password" 
+                                            style="right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; z-index: 10;">
+                                        <i class="icon-eye-slash" style="font-size: 16px; color: #666;"></i>
+                                    </button>
+                                </div>
+                            </fieldset>
+                            
+                            <div class="d-flex align-items-center justify-content-between mb_24">
+                                <fieldset class="checkbox-item style-1">
+                                    <label>
+                                        <input type="checkbox" name="remember-me">
+                                        <span class="btn-checkbox"></span>
+                                        <span class="text-body-default">Ghi nhớ đăng nhập</span>
+                                    </label>
+                                </fieldset>
+                                <a th:href="@{/reset-password}" class="hover-line-text forgot text-body-default">
+                                    Quên mật khẩu?
+                                </a>
+                            </div>
+                            
+                            <button type="submit" class="btn-signup tf-btn btn-bg-1 w-full mb_12">
+                                <span>Đăng nhập</span>
+                                <span class="bg-effect"></span>
+                            </button>
+                            
+                            <p class="login-link text-center">
+                                Chưa có tài khoản? 
+                                <a th:href="@{/register}" class="hover-underline-link text_primary-color fw-6">
+                                    Đăng ký ngay
+                                </a>
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End main-content -->
+
+        <!-- Footer -->
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <!-- End Footer -->
+
+    </div>
+    <!-- /wrapper -->
+
+    <!-- progress wrap -->
+    <div class="progress-wrap">
+        <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+            <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"></path>
+        </svg>
+    </div>
+    <!-- End progress -->
+
+    <!-- Mobile Navigation -->
+    <div th:replace="~{fragments/mobile-nav :: mobile-nav}"></div>
+
+    <!-- Javascript -->
+    <div th:replace="~{fragments/scripts :: scripts}"></div>
+    
+    <!-- Custom Login Script -->
+    <script>
+        // Toggle password visibility
+        document.addEventListener('DOMContentLoaded', function() {
+            const togglePassword = document.getElementById('toggle-password');
+            if (togglePassword) {
+                togglePassword.addEventListener('click', function() {
+                    const passwordField = document.getElementById('password');
+                    const icon = this.querySelector('i');
+                    
+                    if (passwordField.type === 'password') {
+                        passwordField.type = 'text';
+                        icon.className = 'icon-eye';
+                    } else {
+                        passwordField.type = 'password';
+                        icon.className = 'icon-eye-slash';
+                    }
+                });
+            }
+        });
+    </script>
+    
+    <!-- Custom CSS for form styling -->
+    <style>
+        .form-input {
+            position: relative;
+            padding-right: 45px !important;
+        }
+        
+        .toggle-password {
+            position: absolute !important;
+            right: 15px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            background: none !important;
+            border: none !important;
+            cursor: pointer !important;
+            z-index: 10 !important;
+            padding: 5px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        
+        .toggle-password i {
+            font-size: 16px !important;
+            color: #666 !important;
+            transition: color 0.3s ease !important;
+        }
+        
+        .toggle-password:hover i {
+            color: #333 !important;
+        }
+        
+        .input-group {
+            position: relative !important;
+        }
+        
+        .position-relative {
+            position: relative !important;
+        }
+        
+        .required {
+            color: #dc3545;
+        }
+        
+        .alert {
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+    </style>
+
+</body>
+</html>

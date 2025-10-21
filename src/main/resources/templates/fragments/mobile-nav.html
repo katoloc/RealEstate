@@ -1,0 +1,40 @@
+<!-- mobile-nav -->
+<div class="offcanvas offcanvas-end mobile-nav-wrap" tabindex="-1" id="menu-mobile" aria-labelledby="menu-mobile" th:fragment="mobile-nav">
+    <div class="fixed-nav-rounded-div">
+        <div class="rounded-div-wrap"></div>
+    </div>
+    <div class="offcanvas-header top-nav-mobile">
+        <div class="offcanvas-title">
+            <a th:href="@{/}" class="site-logo">
+                <img th:src="@{/assets/images/logo/logo.svg}" alt="LandMap Logo" width="292" height="48">
+            </a>
+        </div>
+        <div data-bs-dismiss="offcanvas" class="btn-close-menu">
+            <i class="icon-close"></i>
+        </div>
+    </div>
+    <div class="offcanvas-body inner-mobile-nav">
+        <div class="mb-body">
+            <ul class="mobile-nav-list">
+                <li><a th:href="@{/}">Trang chủ</a></li>
+                <li class="has-children">
+                    <a href="#" class="mobile-nav-toggle">Bất động sản</a>
+                    <ul class="sub-menu">
+                        <li><a th:href="@{/properties}">Tất cả BDS</a></li>
+                        <li><a th:href="@{/properties/for-sale}">Bán</a></li>
+                        <li><a th:href="@{/properties/for-rent}">Cho thuê</a></li>
+                    </ul>
+                </li>
+                <li><a th:href="@{/blog}">Tin tức</a></li>
+                <li><a th:href="@{/contact}">Liên hệ</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/login}">Đăng nhập</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/register}">Đăng ký</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <span class="text_primary-color">Xin chào, <span sec:authentication="name"></span></span>
+                </li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Đăng xuất</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+<!-- /mobile-nav -->

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepSeek Chatbot - Spring Boot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: #f8f9fa;
+        }
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+        }
+        .user-message {
+            background-color: #007bff;
+            color: white;
+            margin-left: 20%;
+        }
+        .bot-message {
+            background-color: #e9ecef;
+            color: #333;
+            margin-right: 20%;
+        }
+        .loading {
+            font-style: italic;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="card-title mb-0">Chatbot</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Chat Container -->
+                        <div id="chatContainer" class="chat-container">
+                            <div th:each="msg : ${conversation}" 
+                                 th:classappend="${msg.role == 'user'} ? 'user-message' : 'bot-message'"
+                                 class="message">
+                                <strong th:text="${msg.role == 'user'} ? 'Bạn: ' : 'Bot: '"></strong>
+                                <span th:text="${msg.content}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Input Form -->
+                        <div class="input-group">
+                            <input type="text" id="userInput" class="form-control" 
+                                   placeholder="Nhập câu hỏi của bạn..." autocomplete="off">
+                            <button class="btn btn-primary" type="button" onclick="sendMessage()">
+                                Gửi
+                            </button>
+                            <button class="btn btn-outline-secondary" type="button" onclick="clearChat()">
+                                Xóa
+                            </button>
+                        </div>
+
+                        <!-- Loading Indicator -->
+                        <div id="loading" class="mt-2 text-center" style="display: none;">
+                            <div class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <span class="ms-2">Đang xử lý...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function sendMessage() {
+            const userInput = document.getElementById('userInput');
+            const message = userInput.value.trim();
+            
+            if (!message) return;
+
+            // Hiển thị tin nhắn người dùng
+            displayMessage(message, 'user');
+            userInput.value = '';
+
+            // Hiển thị loading
+            showLoading();
+
+            // Gọi API
+            fetch('/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'message=' + encodeURIComponent(message)
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.status === 'success') {
+                    displayMessage(data.message, 'bot');
+                } else {
+                    displayMessage('Lỗi: ' + data.message, 'bot');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                displayMessage('Lỗi kết nối: ' + error, 'bot');
+            });
+        }
+
+        function clearChat() {
+            fetch('/clear', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('chatContainer').innerHTML = '';
+                }
+            });
+        }
+
+        function displayMessage(content, sender) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const prefix = sender === 'user' ? 'Bạn: ' : 'Bot: ';
+            messageDiv.innerHTML = `<strong>${prefix}</strong>${content}`;
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // Enter key support
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Auto-focus input
+        document.getElementById('userInput').focus();
+    </script>
+</body>
+</html>

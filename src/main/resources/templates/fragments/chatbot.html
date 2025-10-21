@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Chatbot Fragment</title>
+</head>
+<body>
+    <!-- Chatbot Fragment -->
+    <div th:fragment="chatbot">
+        <!-- Chatbot Styles -->
+        <style>
+            /* Chatbot Styles */
+            .chatbot-toggle {
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                width: 60px;
+                height: 60px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                transition: all 0.3s ease;
+                z-index: 9999;
+                border: none;
+            }
+            
+            .chatbot-toggle:hover {
+                transform: scale(1.1);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            }
+            
+            .chatbot-toggle svg {
+                width: 30px;
+                height: 30px;
+                fill: white;
+            }
+            
+            .chatbot-window {
+                position: fixed;
+                bottom: 100px;
+                right: 30px;
+                width: 380px;
+                height: 550px;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+                display: none;
+                flex-direction: column;
+                z-index: 9998;
+                overflow: hidden;
+                animation: slideUp 0.3s ease;
+            }
+            
+            .chatbot-window.active {
+                display: flex;
+            }
+            
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .chatbot-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .chatbot-header h4 {
+                margin: 0;
+                font-size: 18px;
+                font-weight: 600;
+            }
+            
+            .chatbot-close {
+                background: none;
+                border: none;
+                color: white;
+                font-size: 24px;
+                cursor: pointer;
+                padding: 0;
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                transition: background 0.2s;
+            }
+            
+            .chatbot-close:hover {
+                background: rgba(255, 255, 255, 0.2);
+            }
+            
+            .chatbot-messages {
+                flex: 1;
+                overflow-y: auto;
+                padding: 20px;
+                background: #f8f9fa;
+            }
+            
+            .chat-message {
+                margin-bottom: 16px;
+                display: flex;
+                animation: messageIn 0.3s ease;
+            }
+            
+            @keyframes messageIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .chat-message.user {
+                justify-content: flex-end;
+            }
+            
+            .chat-message-content {
+                max-width: 70%;
+                padding: 12px 16px;
+                border-radius: 12px;
+                word-wrap: break-word;
+            }
+            
+            .chat-message.user .chat-message-content {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border-bottom-right-radius: 4px;
+            }
+            
+            .chat-message.bot .chat-message-content {
+                background: white;
+                color: #333;
+                border-bottom-left-radius: 4px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            
+            .chatbot-input-area {
+                padding: 20px;
+                background: white;
+                border-top: 1px solid #e5e7eb;
+            }
+            
+            .chatbot-input-group {
+                display: flex;
+                gap: 10px;
+            }
+            
+            .chatbot-input {
+                flex: 1;
+                border: 1px solid #e5e7eb;
+                border-radius: 24px;
+                padding: 12px 20px;
+                font-size: 14px;
+                outline: none;
+                transition: border-color 0.2s;
+            }
+            
+            .chatbot-input:focus {
+                border-color: #667eea;
+            }
+            
+            .chatbot-send {
+                width: 45px;
+                height: 45px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border: none;
+                border-radius: 50%;
+                color: white;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.2s;
+            }
+            
+            .chatbot-send:hover {
+                transform: scale(1.05);
+            }
+            
+            .chatbot-send:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+            
+            .typing-indicator {
+                display: none;
+                padding: 12px 16px;
+                background: white;
+                border-radius: 12px;
+                width: fit-content;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            
+            .typing-indicator.active {
+                display: block;
+            }
+            
+            .typing-dots {
+                display: flex;
+                gap: 4px;
+            }
+            
+            .typing-dots span {
+                width: 8px;
+                height: 8px;
+                background: #667eea;
+                border-radius: 50%;
+                animation: typing 1.4s infinite;
+            }
+            
+            .typing-dots span:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+            
+            .typing-dots span:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+            
+            @keyframes typing {
+                0%, 60%, 100% {
+                    transform: translateY(0);
+                }
+                30% {
+                    transform: translateY(-10px);
+                }
+            }
+            
+            .quick-btn {
+                background: white;
+                border: 1px solid #e5e7eb;
+                border-radius: 16px;
+                padding: 8px 12px;
+                font-size: 13px;
+                cursor: pointer;
+                transition: all 0.2s;
+                white-space: nowrap;
+            }
+            
+            .quick-btn:hover {
+                background: #f3f4f6;
+                border-color: #667eea;
+                transform: translateY(-2px);
+            }
+            
+            @media (max-width: 768px) {
+                .chatbot-window {
+                    width: calc(100% - 20px);
+                    height: calc(100% - 120px);
+                    bottom: 10px;
+                    right: 10px;
+                }
+                
+                .chatbot-toggle {
+                    bottom: 20px;
+                    right: 20px;
+                }
+            }
+        </style>
+        
+        <!-- Chatbot Widget -->
+        <button class="chatbot-toggle" id="chatbotToggle" title="Trợ lý AI">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                <path d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/>
+            </svg>
+        </button>
+        
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h4>🤖 Trợ lý AI Bất động sản</h4>
+                <button class="chatbot-close" id="chatbotClose">&times;</button>
+            </div>
+            
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chat-message bot">
+                <div class="chat-message-content">
+                    Xin chào! 👋 Tôi là trợ lý AI bất động sản.<br><br>
+                    Tôi có thể giúp bạn:<br>
+                    • Tìm nhà cho thuê/mua<br>
+                    • Tư vấn về giá cả và vị trí<br>
+                    • So sánh các bất động sản<br><br>
+                    Hãy cho tôi biết bạn đang tìm gì nhé!
+                </div>
+            </div>
+            
+            <!-- Quick suggestion buttons -->
+            <div class="quick-suggestions" id="quickSuggestions" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                <button class="quick-btn" data-message="Tôi muốn thuê căn hộ">🏢 Thuê căn hộ</button>
+                <button class="quick-btn" data-message="Tôi muốn mua nhà">🏠 Mua nhà</button>
+                <button class="quick-btn" data-message="Tìm biệt thự">🏰 Biệt thự</button>
+                <button class="quick-btn" data-message="Giá dưới $5000">💰 Dưới $5k</button>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>            <div class="chatbot-input-area">
+                <div class="chatbot-input-group">
+                    <input type="text" 
+                           class="chatbot-input" 
+                           id="chatbotInput" 
+                           placeholder="Nhập câu hỏi của bạn..."
+                           autocomplete="off">
+                    <button class="chatbot-send" id="chatbotSend" title="Gửi">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chatbot JavaScript -->
+        <script>
+            $(document).ready(function() {
+                const chatbotToggle = $('#chatbotToggle');
+                const chatbotWindow = $('#chatbotWindow');
+                const chatbotClose = $('#chatbotClose');
+                const chatbotInput = $('#chatbotInput');
+                const chatbotSend = $('#chatbotSend');
+                const chatbotMessages = $('#chatbotMessages');
+                const typingIndicator = $('#typingIndicator');
+                
+                // Toggle chatbot window
+                chatbotToggle.on('click', function() {
+                    chatbotWindow.toggleClass('active');
+                    if (chatbotWindow.hasClass('active')) {
+                        chatbotInput.focus();
+                    }
+                });
+                
+                // Close chatbot
+                chatbotClose.on('click', function() {
+                    chatbotWindow.removeClass('active');
+                });
+                
+                // Send message
+                function sendMessage() {
+                    const message = chatbotInput.val().trim();
+                    if (!message) return;
+                    
+                    // Display user message
+                    appendMessage(message, 'user');
+                    chatbotInput.val('');
+                    
+                    // Show typing indicator
+                    typingIndicator.addClass('active');
+                    scrollToBottom();
+                    
+                    // Send to backend
+                    $.ajax({
+                        url: '/chat/send',
+                        method: 'POST',
+                        data: { message: message },
+                        success: function(response) {
+                            typingIndicator.removeClass('active');
+                            if (response.status === 'success') {
+                                appendMessage(response.message, 'bot');
+                            } else {
+                                appendMessage('Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại.', 'bot');
+                            }
+                            scrollToBottom();
+                        },
+                        error: function() {
+                            typingIndicator.removeClass('active');
+                            appendMessage('Không thể kết nối đến server. Vui lòng thử lại sau.', 'bot');
+                            scrollToBottom();
+                        }
+                    });
+                }
+                
+            // Append message to chat
+            function appendMessage(content, sender) {
+                // Format content with line breaks and links
+                let formattedContent = content
+                    .replace(/\n/g, '<br>')
+                    .replace(/(http:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color: #667eea; text-decoration: underline;">Xem chi tiết</a>');
+                
+                const messageHtml = `
+                    <div class="chat-message ${sender}">
+                        <div class="chat-message-content">
+                            ${formattedContent}
+                        </div>
+                    </div>
+                `;
+                typingIndicator.before(messageHtml);
+            }                // Scroll to bottom
+                function scrollToBottom() {
+                    chatbotMessages.scrollTop(chatbotMessages[0].scrollHeight);
+                }
+                
+                // Event listeners
+                chatbotSend.on('click', sendMessage);
+                chatbotInput.on('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+                
+                // Quick suggestion buttons
+                $('.quick-btn').on('click', function() {
+                    const message = $(this).data('message');
+                    chatbotInput.val(message);
+                    sendMessage();
+                    // Hide quick suggestions after first use
+                    $('#quickSuggestions').fadeOut();
+                });
+            });
+        </script>
+    </div>
+</body>
+</html>

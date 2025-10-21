@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{fragments/head :: head}"></head>
+
+<body>
+    <!-- wrapper -->
+    <div id="wrapper">
+
+        <!-- Header -->
+        <header th:replace="~{fragments/header :: header}"></header>
+        <!-- End header -->
+
+        <!-- main-content -->
+        <div class="main-content">
+
+            <div class="flat-tab flat-tab-form style-1">
+                <div class="tf-container w-1890">
+                    <div class="wg-filter">
+                        <div class="widget-content-inner active">
+                            <div class="form-title">
+                                <div class="box tf-grid-layout lg-col-5 md-col-2 gap_20">
+                                    <div class="w-full">
+                                        <div class="text-button text_primary-color mb_8">Looking for</div>
+                                        <fieldset class="name">
+                                            <input type="text" placeholder="Search keyword" id="keyword" name="keyword" th:value="${keyword}" class="form-control nice-select-style">
+                                        </fieldset>
+                                    </div>
+                                        <div>
+                                            <div class="text-button text_primary-color mb_8">Type Property</div>
+                                            <select name="listingType" class="nice-select" tabindex="0">
+                                                <option value="">All Types</option>
+                                                <option th:each="type : ${listingTypes}" 
+                                                        th:value="${type}" 
+                                                        th:text="${type.name() == 'FOR_RENT' ? 'For Rent' : 'For Sale'}"
+                                                        th:selected="${listingType == type}">
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <div class="text-button text_primary-color mb_8">Location</div>
+                                            <select name="city" class="nice-select" tabindex="0">
+                                                <option value="">All Cities</option>
+                                                <option th:each="cityName : ${cities}" 
+                                                        th:value="${cityName}" 
+                                                        th:text="${cityName}"
+                                                        th:selected="${city == cityName}">
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <div class="text-button text_primary-color mb_8">Bedrooms</div>
+                                            <select name="bedrooms" class="nice-select" tabindex="0">
+                                                <option value="">Any Bedrooms</option>
+                                                <option value="1" th:selected="${bedrooms == 1}">1 Bedroom</option>
+                                                <option value="2" th:selected="${bedrooms == 2}">2 Bedrooms</option>
+                                                <option value="3" th:selected="${bedrooms == 3}">3 Bedrooms</option>
+                                                <option value="4" th:selected="${bedrooms == 4}">4+ Bedrooms</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <div class="text-button text_primary-color mb_8">Your Budget</div>
+                                            <select name="maxPrice" class="nice-select" tabindex="0">
+                                                <option value="">Max. Price</option>
+                                                <option value="500" th:selected="${maxPrice == 500}">Under $500</option>
+                                                <option value="1000" th:selected="${maxPrice == 1000}">Under $1,000</option>
+                                                <option value="1500" th:selected="${maxPrice == 1500}">Under $1,500</option>
+                                                <option value="2000" th:selected="${maxPrice == 2000}">Under $2,000</option>
+                                                <option value="2500" th:selected="${maxPrice == 2500}">Under $2,500</option>
+                                                <option value="3000" th:selected="${maxPrice == 3000}">$3,000</option>
+                                                <option value="5000" th:selected="${maxPrice == 5000}">Above $3,000</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="wrap-btn">
+                                        <div class="btn-filter show-form">
+                                            <div class="icons">
+                                                <i class="icon-Faders"></i>
+                                            </div>
+                                        </div>
+                                        <button type="button" id="searchBtn" class="tf-btn btn-px-28 btn-bg-1">
+                                            <span>Search </span>
+                                            <span class="bg-effect"></span>
+                                        </button>
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="wd-search-form">
+                            <div class="group-select">
+                                <div class="tf-grid-layout sm-col-2">
+                                    <div class="box-select">
+                                        <div class="text-button text_primary-color mb_8">Bathrooms</div>
+                                        <div class="nice-select" tabindex="0">
+                                            <span class="current">Any Bathrooms</span>
+                                            <ul class="list">
+                                                <li data-value="1" class="option">Any Bathrooms</li>
+                                                <li data-value="1 Bathrooms" class="option">1 Bathrooms</li>
+                                                <li data-value="2 Bathrooms" class="option selected">2 Bathrooms
+                                                </li>
+                                                <li data-value="3+ Bathrooms" class="option">3+ Bathrooms </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="box-select">
+                                        <div class="text-button text_primary-color mb_8">Garages</div>
+                                        <div class="nice-select" tabindex="0">
+                                            <span class="current">Any Garages</span>
+                                            <ul class="list">
+                                                <li data-value="1" class="option">Any Garages</li>
+                                                <li data-value="1 Garages" class="option">1 Garages</li>
+                                                <li data-value="2 Garages" class="option selected">2 Garages</li>
+                                                <li data-value="3+ Garages" class="option">3+ Garages </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tf-grid-layout sm-col-2">
+                                    <div class="box-select">
+                                        <div class="text-button text_primary-color mb_8">Min size</div>
+                                        <div class="nice-select" tabindex="0">
+                                            <span class="current">Min (SqFt)</span>
+                                            <ul class="list">
+                                                <li data-value="1" class="option">Min (SqFt)</li>
+                                                <li data-value="500 SqFt" class="option">500 SqFt</li>
+                                                <li data-value="1,000 SqFt" class="option selected">1,000 SqFt</li>
+                                                <li data-value="1,500 SqFt" class="option">1,500 SqFt</li>
+                                                <li data-value="2,000 SqFt" class="option">2,000 SqFt</li>
+                                                <li data-value="2,500 SqFt" class="option">2,500 SqFt</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="box-select">
+                                        <div class="text-button text_primary-color mb_8">Max size</div>
+                                        <div class="nice-select" tabindex="0">
+                                            <span class="current">Max (SqFt)</span>
+                                            <ul class="list">
+                                                <li data-value="1" class="option">Max (SqFt)</li>
+                                                <li data-value="500 SqFt" class="option">500 SqFt</li>
+                                                <li data-value="1,000 SqFt" class="option selected">1,000 SqFt</li>
+                                                <li data-value="1,500 SqFt" class="option">1,500 SqFt</li>
+                                                <li data-value="2,000 SqFt" class="option">2,000 SqFt</li>
+                                                <li data-value="2,500 SqFt" class="option">2,500 SqFt</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="group-checkbox">
+                                <div class=" text-title text_primary-color mb_12 fw-6">Amenities:</div>
+                                <div class="group-amenities ">
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Air Condition</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Disabled Access</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Floor</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Heating</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Renovation</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Window Type</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Cable TV</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Elevator</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Furnishing</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Intercom</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Security</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Search property</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Ceiling Height</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Fence</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Garage</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Parking</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Swimming Pool</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Construction Year</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Fireplace</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Garden</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">Pet Friendly</span>
+                                        </label>
+                                    </fieldset>
+                                    <fieldset class="checkbox-item style-1  ">
+                                        <label>
+                                            <input type="checkbox">
+                                            <span class="btn-checkbox"></span>
+                                            <span class="text-body-default">WiFi</span>
+                                        </label>
+                                    </fieldset>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wrapper-layout">
+                <div class="wrap-left">
+                    <div class="box-title mb_30">
+                        <div>
+                            <ul class="breadcrumb style-1 text-button fw-4 mb_4">
+                                <li><a class="" th:href="@{/}">Home</a></li>
+                                <li>Properties</li>
+                                <li>Half Map Grid</li>
+                            </ul>
+                            <h4>Property Listings - Half Map Grid</h4>
+                            <p class="text_secondary-color" th:text="'Found ' + ${totalElements} + ' properties'">Found properties</p>
+                        </div>
+                        <div class="right d-flex gap_12">
+                            <ul class="nav-tab-filter align-items-center group-layout  d-flex gap_12" role="tablist">
+                                <li class="nav-tab-item" role="presentation">
+                                    <a href="#gridLayout" class=" btn-layout grid nav-link-item active"
+                                        data-bs-toggle="tab">
+                                        <i class="icon-SquaresFour"></i>
+                                    </a>
+                                </li>
+                                <li class="nav-tab-item" role="presentation">
+                                    <a href="#listLayout" class="nav-link-item btn-layout list" data-bs-toggle="tab">
+                                        <i class="icon-Rows"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                            <form th:action="@{/properties/half-map}" method="get" class="d-inline">
+                                <!-- Hidden fields to maintain current search parameters -->
+                                <input type="hidden" name="keyword" th:value="${keyword}">
+                                <input type="hidden" name="city" th:value="${city}">
+                                <input type="hidden" name="listingType" th:value="${listingType}">
+                                <input type="hidden" name="bedrooms" th:value="${bedrooms}">
+                                <input type="hidden" name="maxPrice" th:value="${maxPrice}">
+                                <input type="hidden" name="page" th:value="${currentPage}">
+                                
+                                <select name="sort" class="nice-select select-filter list-sort" tabindex="0" onchange="this.form.submit()">
+                                    <option value="default">Sort by (Default)</option>
+                                    <option value="newest">Newest</option>
+                                    <option value="oldest">Oldest</option>
+                                    <option value="price_low">Price: Low to High</option>
+                                    <option value="price_high">Price: High to Low</option>
+                                </select>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="flat-animate-tab">
+                        <div class="tab-content">
+                            <div class="tab-pane active show" id="gridLayout" role="tabpanel">
+                                <div class="tf-grid-layout md-col-2">
+                                    <!-- Loop through properties from backend -->
+                                    <div class="card-house style-default hover-image" th:each="property : ${properties}" th:data-id="${property.id}">
+                                        <div class="img-style mb_20">
+                                            <img loading="lazy"  
+                                                 th:src="@{${property.images.size() > 0 ? property.images[0].imageUrl : '/assets/images/home/default.jpg'}}"
+                                                 th:alt="${property.title}"
+                                                 width="410" height="308">
+                                            <div class="wrap-tag d-flex gap_8 mb_12">
+                                                <div class="tag text-button-small fw-6 text_primary-color"
+                                                     th:classappend="${property.listingType.name() == 'FOR_RENT' ? 'rent' : 'sale'}"
+                                                     th:text="${property.listingType.name() == 'FOR_RENT' ? 'For Rent' : 'For Sale'}">
+                                                </div>
+                                                <div class="tag categoreis text-button-small fw-6 text_primary-color"
+                                                     th:text="${property.propertyType.name()}">
+                                                </div>
+                                            </div>
+                                            <a th:href="@{/property/details/{id}(id=${property.id})}" class="overlay-link"></a>
+                                            <div class="wishlist">
+                                                <a href="javascript:void(0);"
+                                                    class="hover-tooltip tooltip-left box-icon">
+                                                    <span class="icon icon-Heart"></span>
+                                                    <span class="tooltip">Add to Wishlist</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="content">
+                                            <h4 class="price mb_12">
+                                                $<span th:text="${#numbers.formatDecimal(property.price, 0, 'COMMA', 2, 'POINT')}">0</span>
+                                                <span class="text_secondary-color text-body-default" 
+                                                      th:text="${property.listingType.name() == 'FOR_RENT' ? '/month' : '/SqFT'}"></span>
+                                            </h4>
+                                            <a th:href="@{/property/details/{id}(id=${property.id})}"
+                                                class="title mb_8 h5 link text_primary-color" th:text="${property.title}">
+                                            </a>
+                                            <p th:text="${property.address}"></p>
+                                            <ul class="info d-flex">
+                                                <li class="d-flex align-items-center gap_8 text-title text_primary-color fw-6">
+                                                    <i class="icon-Bed"></i><span th:text="${property.bedrooms}">0</span> Beds
+                                                </li>
+                                                <li class="d-flex align-items-center gap_8 text-title text_primary-color fw-6">
+                                                    <i class="icon-Bathstub"></i><span th:text="${property.bathrooms}">0</span> Baths
+                                                </li>
+                                                <li class="d-flex align-items-center gap_8 text-title text_primary-color fw-6">
+                                                    <i class="icon-Ruler"></i><span th:text="${#numbers.formatDecimal(property.squareFeet, 0, 'COMMA', 0, 'POINT')}">0</span> sqft
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Show message if no properties found -->
+                                    <div th:if="${properties.empty}" class="col-12 text-center py-5">
+                                        <h5 class="text_secondary-color">No properties found</h5>
+                                        <p class="text_secondary-color">Try adjusting your search criteria</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Pagination -->
+                            <div class="pagination-wrapper mt-4" th:if="${totalPages > 1}">
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination justify-content-center">
+                                        <!-- Previous Page -->
+                                        <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                            <a class="page-link" 
+                                               th:href="@{/properties/half-map(page=${currentPage - 1}, keyword=${keyword}, city=${city}, listingType=${listingType}, bedrooms=${bedrooms}, maxPrice=${maxPrice})}"
+                                               th:if="${currentPage > 0}">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </a>
+                                            <span class="page-link" th:if="${currentPage == 0}">
+                                                <span aria-hidden="true">&laquo;</span>
+                                            </span>
+                                        </li>
+                                        
+                                        <!-- Page Numbers -->
+                                        <li class="page-item" 
+                                            th:each="page : ${#numbers.sequence(0, totalPages - 1)}"
+                                            th:classappend="${page == currentPage} ? 'active'">
+                                            <a class="page-link" 
+                                               th:href="@{/properties/half-map(page=${page}, keyword=${keyword}, city=${city}, listingType=${listingType}, bedrooms=${bedrooms}, maxPrice=${maxPrice})}"
+                                               th:text="${page + 1}">1</a>
+                                        </li>
+                                        
+                                        <!-- Next Page -->
+                                        <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                                            <a class="page-link" 
+                                               th:href="@{/properties/half-map(page=${currentPage + 1}, keyword=${keyword}, city=${city}, listingType=${listingType}, bedrooms=${bedrooms}, maxPrice=${maxPrice})}"
+                                               th:if="${currentPage < totalPages - 1}">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </a>
+                                            <span class="page-link" th:if="${currentPage == totalPages - 1}">
+                                                <span aria-hidden="true">&raquo;</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                            <!-- End Pagination -->
+                            
+                            <div class="tab-pane" id="listLayout" role="tabpanel">
+                                <div class="wrap-list d-grid gap_30">
+                                    <!-- Dynamic property list view -->
+                                    <div class="card-house style-list v3" th:each="property : ${properties}" th:data-id="${property.id}">
+                                        <div class="wrap-img">
+                                            <a th:href="@{/property-details/{id}(id=${property.id})}" class="img-style">
+                                                <img loading="lazy" decoding="async" 
+                                                     th:src="@{${property.images.size() > 0 ? property.images[0].imageUrl : '/assets/images/home/home-list-8.jpg'}}"
+                                                     th:srcset="@{${property.images.size() > 0 ? property.images[0].imageUrl : '/assets/images/home/home-list-8.jpg'}} + ' 364w'"
+                                                     sizes="(max-width: 364px) 100vw, 364px" width="364" height="260"
+                                                     th:alt="${property.title}">
+                                            </a>
+                                        </div>
+                                        <div class="content">
+                                            <div class="d-flex align-items-center gap_12 mb_16 flex-wrap justify-content-between">
+                                                <h4 class="price">
+                                                    <span th:text="'$' + ${#numbers.formatDecimal(property.price, 1, 'COMMA', 2, 'POINT')}">$580.00</span>
+                                                    <span class="text_secondary-color text-body-default" 
+                                                          th:text="${property.listingType.name() == 'FOR_RENT'} ? '/month' : ''"></span>
+                                                </h4>
+                                                <div class="wrap-tag d-flex gap_8">
+                                                    <div class="tag text-button-small fw-6 text_primary-color"
+                                                         th:classappend="${property.listingType.name() == 'FOR_RENT'} ? 'rent' : 'sale'"
+                                                         th:text="${property.listingType.name() == 'FOR_RENT'} ? 'For Rent' : 'For Sale'">
+                                                        For Rent
+                                                    </div>
+                                                    <div class="tag categoreis text-button-small fw-6 text_primary-color"
+                                                         th:text="${property.propertyType}">
+                                                        House
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <a th:href="@{/property-details/{id}(id=${property.id})}"
+                                               class="title mb_8 h5 link text_primary-color" 
+                                               th:text="${property.title}">Casa Lomas de Machali</a>
+                                            <p th:text="${property.address}">4600 Sunset Blvd, Los Angeles, CA 90027</p>
+                                            <ul class="info d-flex">
+                                                <li class="d-flex align-items-center gap_8 text-title text_primary-color fw-6">
+                                                    <i class="icon-Bed"></i>
+                                                    <span th:text="${property.bedrooms} + ' Beds'">2 Beds</span>
+                                                </li>
+                                                <li class="d-flex align-items-center gap_8 text-title text_primary-color fw-6">
+                                                    <i class="icon-Bathstub"></i>
+                                                    <span th:text="${property.bathrooms} + ' Baths'">2 Baths</span>
+                                                </li>
+                                                <li class="d-flex align-items-center gap_8 text-title text_primary-color fw-6">
+                                                    <i class="icon-Ruler"></i>
+                                                    <span th:text="${property.squareFeet} + ' Sqft'">1,800 Sqft</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Empty state for list view -->
+                                    <div th:if="${#lists.isEmpty(properties)}" class="text-center py-5">
+                                        <h5 class="text_secondary-color">No properties found</h5>
+                                        <p class="text_secondary-color">Try adjusting your search criteria</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="wrap-right overflow-hidden">
+                    <div id="map"></div>
+                </div>
+            </div>
+
+            <!-- Pass properties data to JavaScript -->
+            <script th:inline="javascript">
+                window.mapProperties = [];
+                /*[# th:each="property : ${properties}"]*/
+                window.mapProperties.push({
+                    id: /*[[${property.id}]]*/ 0,
+                    title: /*[[${property.title}]]*/ '',
+                    address: /*[[${property.address}]]*/ '',
+                    price: /*[[${property.price}]]*/ 0,
+                    coordinates: [
+                        /*[[${property.longitude}]]*/ -122.4194,
+                        /*[[${property.latitude}]]*/ 37.7749
+                    ],
+                    image: '/assets/images/home/home-1.jpg'
+                });
+                /*[/]*/
+            </script>
+
+        </div>
+        <!-- End main-content -->
+    </div>
+    <!-- /wrapper -->
+
+    <!-- Progress bar -->
+    <div class="progress-wrap">
+        <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+            <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"
+                style="transition: stroke-dashoffset 10ms linear; stroke-dasharray: 307.919, 307.919; stroke-dashoffset: 307.919;">
+            </path>
+        </svg>
+    </div>
+    <!-- End progress -->
+
+    <!-- Mobile navigation -->
+    <div th:replace="~{fragments/mobile-nav :: mobile-nav}"></div>
+    <!-- End mobile navigation -->
+
+    <!-- Scripts -->
+    <div th:replace="~{fragments/scripts :: scripts}"></div>
+    
+    <!-- Filter Button Fix -->
+    <script>
+        $(document).ready(function() {
+            // Ensure filter button works
+            $('.btn-filter.show-form').off('click').on('click', function(e) {
+                e.preventDefault();
+                $(this).toggleClass('click');
+                $('.wd-search-form').toggleClass('show');
+                $('.wg-filter').toggleClass('active');
+            });
+            
+            // Handle search button click
+            $('#searchBtn').on('click', function(e) {
+                e.preventDefault();
+                
+                // Get values from inputs
+                var keyword = $('#keyword').val();
+                var listingType = $('select[name="listingType"]').val();
+                var city = $('select[name="city"]').val();
+                var bedrooms = $('select[name="bedrooms"]').val();
+                var maxPrice = $('select[name="maxPrice"]').val();
+                
+                // Build URL with parameters
+                var url = '/properties/half-map?';
+                var params = [];
+                
+                if (keyword) params.push('keyword=' + encodeURIComponent(keyword));
+                if (listingType) params.push('listingType=' + encodeURIComponent(listingType));
+                if (city) params.push('city=' + encodeURIComponent(city));
+                if (bedrooms) params.push('bedrooms=' + encodeURIComponent(bedrooms));
+                if (maxPrice) params.push('maxPrice=' + encodeURIComponent(maxPrice));
+                
+                url += params.join('&');
+                
+                // Navigate to the search results
+                window.location.href = url;
+            });
+        });
+    </script>
+    
+    <!-- Initialize map with properties data -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        $(document).ready(function() {
+            // Pass properties data to map
+            var propertiesData = [];
+            /*[# th:each="property : ${properties}"]*/
+            propertiesData.push({
+                id: /*[[${property.id}]]*/ 0,
+                title: /*[[${property.title}]]*/ '',
+                address: /*[[${property.address}]]*/ '',
+                price: /*[[${property.price}]]*/ 0,
+                listingType: /*[[${property.listingType != null ? property.listingType.name() : 'SALE'}]]*/ 'SALE',
+                coordinates: [
+                    /*[[${property.longitude != null ? property.longitude : -122.4194}]]*/ -122.4194,
+                    /*[[${property.latitude != null ? property.latitude : 37.7749}]]*/ 37.7749
+                ],
+                image: /*[[${property.images.size() > 0 ? property.images[0].imageUrl : '/assets/images/home/default.jpg'}]]*/ '/assets/images/home/default.jpg',
+                beds: /*[[${property.bedrooms != null ? property.bedrooms : 0}]]*/ 0,
+                baths: /*[[${property.bathrooms != null ? property.bathrooms : 0}]]*/ 0,
+                sqft: /*[[${property.squareFeet != null ? property.squareFeet : 0}]]*/ 0
+            });
+            /*[/]*/
+            
+            // Set global variable for map.js
+            window.mapProperties = propertiesData;
+            
+            // Initialize map if function exists
+            if (typeof window.initializeMapWithProperties === 'function') {
+                setTimeout(function() {
+                    window.initializeMapWithProperties(propertiesData);
+                }, 1000);
+            }
+        });
+        /*]]>*/
+    </script>
+    
+    <!-- Fix keyword input styling -->
+    <style>
+        .fieldset.name input[type="text"],
+        fieldset.name input[type="text"] {
+            width: 100% !important;
+            height: 48px !important;
+            padding: 12px 16px !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 8px !important;
+            background-color: #fff !important;
+            font-size: 14px !important;
+            color: #374151 !important;
+            box-sizing: border-box !important;
+        }
+        
+        .fieldset.name input[type="text"]:focus,
+        fieldset.name input[type="text"]:focus {
+            outline: none !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+        
+        .fieldset.name input[type="text"]::placeholder,
+        fieldset.name input[type="text"]::placeholder {
+            color: #9ca3af !important;
+        }
+    </style>
+    <!-- End scripts -->
+    
+    <!-- Chatbot Widget -->
+    <div th:replace="~{fragments/chatbot :: chatbot}"></div>
+
+</body>
+</html>
